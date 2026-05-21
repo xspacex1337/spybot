@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🕵️ Шпион</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-y:auto;
+  background:
+  radial-gradient(circle at top left,#38104f 0%,transparent 30%),
+  radial-gradient(circle at bottom right,#0f3d57 0%,transparent 30%),
+  linear-gradient(135deg,#07070a,#111827);
+  color:white;
+  padding:20px;
+}
+
+.container{
+  max-width:560px;
+  margin:auto;
+}
+
+.card{
+  background:rgba(17,24,39,0.92);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:30px;
+  padding:30px;
+  backdrop-filter:blur(12px);
+  margin-bottom:20px;
+}
+
+.logo{
+  text-align:center;
+  font-size:42px;
+  font-weight:800;
+  margin-bottom:25px;
+}
+
+.section-title{
+  margin-bottom:10px;
+  margin-top:20px;
+  color:#9ca3af;
+  font-size:13px;
+  text-transform:uppercase;
+}
+
+.counter{
+  display:flex;
+  gap:10px;
+}
+
+.counter button{
+  width:60px;
+  height:60px;
+  border:none;
+  border-radius:16px;
+  background:#7c3aed;
+  color:white;
+  font-size:28px;
+  cursor:pointer;
+}
+
+.counter-value{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:rgba(255,255,255,0.05);
+  border-radius:16px;
+  font-size:24px;
+  font-weight:700;
+}
+
+input{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:16px;
+  background:rgba(255,255,255,0.05);
+  color:white;
+  margin-bottom:10px;
+  outline:none;
+}
+
+button{
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.02);
+}
+
+.main-btn{
+  width:100%;
+  padding:18px;
+  border:none;
+  border-radius:18px;
+  color:white;
+  font-weight:700;
+  font-size:16px;
+  margin-top:15px;
+  background:
+  linear-gradient(135deg,#ff3d71,#7c3aed);
+}
+
+.small-btn{
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  background:#7c3aed;
+  color:white;
+}
+
+.danger-btn{
+  background:#dc2626;
+}
+
+.hidden{
+  display:none;
+}
+
+.reveal-screen{
+  text-align:center;
+}
+
+.reveal-title{
+  font-size:28px;
+  margin-bottom:15px;
+}
+
+.tap{
+  color:#9ca3af;
+}
+
+.role-card{
+  margin-top:25px;
+  padding:35px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.05);
+}
+
+.player-name{
+  font-size:32px;
+  font-weight:800;
+  margin-bottom:15px;
+}
+
+.role{
+  font-size:24px;
+}
+
+.spy{
+  color:#ff4d6d;
+}
+
+.timer-circle{
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  margin:30px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:rgba(255,255,255,0.05);
+}
+
+.timer-text{
+  font-size:54px;
+  font-weight:800;
+}
+
+.timer-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.vote-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.88);
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+  padding:20px;
+  display:none;
+}
+
+.vote-box{
+  width:100%;
+  max-width:520px;
+  background:#111827;
+  border-radius:30px;
+  padding:30px;
+}
+
+.vote-timer{
+  text-align:center;
+  font-size:42px;
+  font-weight:800;
+  margin:20px 0;
+}
+
+.vote-player{
+  width:100%;
+  padding:15px;
+  margin-bottom:10px;
+  border:none;
+  border-radius:14px;
+  background:rgba(255,255,255,0.06);
+  color:white;
+  font-size:16px;
+}
+
+.vote-player.selected{
+  background:
+  linear-gradient(135deg,#ff3d71,#7c3aed);
+}
+
+.location-item{
+  display:flex;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.toast{
+  position:fixed;
+  top:40px;
+  left:50%;
+  transform:translateX(-50%);
+  background:
+  linear-gradient(135deg,#ff3d71,#7c3aed);
+  padding:16px 24px;
+  border-radius:18px;
+  font-weight:700;
+  z-index:99999;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  animation:fade .25s ease;
+}
+
+@keyframes fade{
+  from{
+    opacity:0;
+    transform:translateX(-50%) translateY(-10px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- START -->
+
+<div class="card" id="setupScreen">
+
+<div class="logo">
+🕵️ Шпион
+</div>
+
+<div class="section-title">
+Игроки
+</div>
+
+<div class="counter">
+
+<button onclick="changePlayers(-1)">
+−
+</button>
+
+<div class="counter-value" id="playersCountText">
+3
+</div>
+
+<button onclick="changePlayers(1)">
++
+</button>
+
+</div>
+
+<div class="section-title">
+Таймер (мин)
+</div>
+
+<input
+type="number"
+id="timerInput"
+value="5"
+min="1"
+max="60"
+>
+
+<div class="section-title">
+Имена игроков
+</div>
+
+<div id="playersInputs"></div>
+
+<div class="section-title">
+Локации
+</div>
+
+<div id="locationsContainer"></div>
+
+<div style="display:flex;gap:10px;">
+
+<input
+type="text"
+id="newLocationInput"
+placeholder="Новая локация"
+>
+
+<button
+class="small-btn"
+onclick="addLocation()"
+>
+➕
+</button>
+
+</div>
+
+<button
+class="main-btn"
+onclick="startGame()"
+>
+🎮 Играть
+</button>
+
+</div>
+
+<!-- REVEAL -->
+
+<div
+class="card reveal-screen hidden"
+id="revealScreen"
+>
+
+<div
+class="reveal-title"
+id="revealTitle"
+></div>
+
+<div class="tap">
+👆 Нажмите чтобы открыть роль
+</div>
+
+<div
+class="role-card hidden"
+id="roleCard"
+>
+
+<div
+class="player-name"
+id="playerName"
+></div>
+
+<div
+class="role"
+id="playerRole"
+></div>
+
+</div>
+
+<button
+id="nextBtn"
+class="main-btn hidden"
+onclick="nextPlayer()"
+>
+➡️ Следующий
+</button>
+
+</div>
+
+<!-- TIMER -->
+
+<div
+class="card hidden"
+id="timerScreen"
+>
+
+<h1 style="text-align:center;">
+⏳ Игра началась
+</h1>
+
+<div class="timer-circle">
+
+<div
+class="timer-text"
+id="timerText"
+>
+05:00
+</div>
+
+</div>
+
+<div class="timer-buttons">
+
+<button
+class="main-btn"
+id="pauseBtn"
+onclick="togglePause()"
+>
+⏸️ Пауза
+</button>
+
+<button
+class="main-btn"
+onclick="openVotingManual()"
+>
+🗳️ Досрочное голосование
+</button>
+
+<button
+class="main-btn danger-btn"
+onclick="stopGame()"
+>
+⛔ Прервать игру
+</button>
+
+</div>
+
+</div>
+
+<!-- FINAL -->
+
+<div
+class="card hidden"
+id="finalScreen"
+>
+
+<h1>
+🏁 Игра завершена
+</h1>
+
+<div style="
+margin-top:25px;
+font-size:22px;
+">
+
+Шпион:
+
+<div
+id="spyName"
+style="
+font-size:42px;
+font-weight:800;
+color:#ff4d6d;
+margin-top:10px;
+"
+></div>
+
+<div style="margin-top:20px;">
+📍 Локация:
+<span id="realLocation"></span>
+</div>
+
+</div>
+
+<button
+class="main-btn"
+onclick="restartGame()"
+>
+🔄 Играть снова
+</button>
+
+</div>
+
+</div>
+
+<!-- VOTING -->
+
+<div
+class="vote-overlay"
+id="voteOverlay"
+>
+
+<div class="vote-box">
+
+<h1 style="
+text-align:center;
+margin-bottom:10px;
+">
+🗳️ Голосование
+</h1>
+
+<p style="
+text-align:center;
+color:#9ca3af;
+margin-bottom:20px;
+">
+Выберите кого хотите выгнать
+</p>
+
+<div
+class="vote-timer"
+id="voteTimer"
+>
+00:30
+</div>
+
+<div id="votePlayers"></div>
+
+<div style="
+display:flex;
+gap:10px;
+margin-top:20px;
+">
+
+<button
+class="main-btn"
+onclick="submitVote()"
+>
+✅ Подтвердить
+</button>
+
+<button
+class="main-btn danger-btn"
+onclick="closeVoting()"
+>
+❌ Пропустить
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/////////////////////////////////////////////////
+// AUDIO
+/////////////////////////////////////////////////
+
+let audioContext;
+
+function initAudio(){
+
+  if(!audioContext){
+
+    audioContext =
+      new(window.AudioContext ||
+      window.webkitAudioContext)();
+  }
+}
+
+function sound(freq,duration=0.08,volume=0.03){
+
+  initAudio();
+
+  const osc =
+    audioContext.createOscillator();
+
+  const gain =
+    audioContext.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.value = freq;
+
+  gain.gain.value = volume;
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start();
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audioContext.currentTime + duration
+  );
+
+  osc.stop(
+    audioContext.currentTime + duration
+  );
+}
+
+const clickSound=()=>sound(700);
+const tickSound=()=>sound(240,0.08,0.015);
+
+function finishSound(){
+
+  sound(500);
+
+  setTimeout(()=>{
+    sound(700);
+  },120);
+
+  setTimeout(()=>{
+    sound(900);
+  },240);
+}
+
+/////////////////////////////////////////////////
+// DATA
+/////////////////////////////////////////////////
+
+let playerCount = 3;
+
+let players = [];
+let roles = [];
+
+let currentPlayer = 0;
+let revealed = false;
+
+let spyIndex = 0;
+let selectedLocation = "";
+
+let paused = false;
+
+let timerInterval = null;
+let voteInterval = null;
+
+let remainingSeconds = 300;
+
+let secondsUntilVote = 60;
+
+let voteCountdown = 30;
+
+let votingOpened = false;
+
+let gameStarted = false;
+
+let votedPlayer = null;
+
+let locations = [
+  "Самолёт",
+  "Банк",
+  "Школа",
+  "Больница",
+  "Пляж",
+  "Метро",
+  "Казино",
+  "Корабль",
+  "Ресторан",
+  "Театр"
+];
+
+/////////////////////////////////////////////////
+// TOAST
+/////////////////////////////////////////////////
+
+function showToast(text){
+
+  const toast =
+    document.createElement("div");
+
+  toast.className = "toast";
+
+  toast.innerText = text;
+
+  document.body.appendChild(toast);
+
+  setTimeout(()=>{
+
+    toast.remove();
+
+  },2500);
+}
+
+/////////////////////////////////////////////////
+// PLAYERS
+/////////////////////////////////////////////////
+
+function changePlayers(v){
+
+  clickSound();
+
+  playerCount += v;
+
+  if(playerCount < 3)
+    playerCount = 3;
+
+  if(playerCount > 15)
+    playerCount = 15;
+
+  document.getElementById(
+    "playersCountText"
+  ).innerText = playerCount;
+
+  renderInputs();
+}
+
+function renderInputs(){
+
+  const c =
+    document.getElementById(
+      "playersInputs"
+    );
+
+  c.innerHTML = "";
+
+  for(let i=0;i<playerCount;i++){
+
+    c.innerHTML += `
+      <input
+        type="text"
+        placeholder="Игрок ${i+1}"
+        id="player${i}"
+      >
+    `;
+  }
+}
+
+renderInputs();
+
+/////////////////////////////////////////////////
+// LOCATIONS
+/////////////////////////////////////////////////
+
+function renderLocations(){
+
+  const c =
+    document.getElementById(
+      "locationsContainer"
+    );
+
+  c.innerHTML = "";
+
+  locations.forEach((loc,i)=>{
+
+    c.innerHTML += `
+      <div class="location-item">
+
+        <input
+          value="${loc}"
+          disabled
+        >
+
+        <button
+          class="small-btn danger-btn"
+          onclick="removeLocation(${i})"
+        >
+          ❌
+        </button>
+
+      </div>
+    `;
+  });
+}
+
+renderLocations();
+
+function addLocation(){
+
+  clickSound();
+
+  const input =
+    document.getElementById(
+      "newLocationInput"
+    );
+
+  const value =
+    input.value.trim();
+
+  if(!value)
+    return;
+
+  locations.push(value);
+
+  input.value = "";
+
+  renderLocations();
+}
+
+function removeLocation(i){
+
+  clickSound();
+
+  locations.splice(i,1);
+
+  renderLocations();
+}
+
+/////////////////////////////////////////////////
+// START GAME
+/////////////////////////////////////////////////
+
+function startGame(){
+
+  clickSound();
+
+  players = [];
+
+  for(let i=0;i<playerCount;i++){
+
+    const val =
+      document.getElementById(
+        `player${i}`
+      ).value.trim();
+
+    players.push(
+      val || `Игрок ${i+1}`
+    );
+  }
+
+  remainingSeconds =
+    (
+      parseInt(
+        document.getElementById(
+          "timerInput"
+        ).value
+      ) || 5
+    ) * 60;
+
+  secondsUntilVote = 60;
+
+  generateRoles();
+
+  document.getElementById(
+    "setupScreen"
+  ).classList.add("hidden");
+
+  document.getElementById(
+    "revealScreen"
+  ).classList.remove("hidden");
+
+  showPlayerScreen();
+}
+
+/////////////////////////////////////////////////
+// ROLES
+/////////////////////////////////////////////////
+
+function generateRoles(){
+
+  selectedLocation =
+    locations[
+      Math.floor(
+        Math.random() *
+        locations.length
+      )
+    ];
+
+  roles =
+    Array(playerCount)
+    .fill(selectedLocation);
+
+  spyIndex =
+    Math.floor(
+      Math.random() *
+      playerCount
+    );
+
+  roles[spyIndex] = "ШПИОН";
+}
+
+/////////////////////////////////////////////////
+// REVEAL
+/////////////////////////////////////////////////
+
+function showPlayerScreen(){
+
+  revealed = false;
+
+  document.getElementById(
+    "roleCard"
+  ).classList.add("hidden");
+
+  document.getElementById(
+    "nextBtn"
+  ).classList.add("hidden");
+
+  document.getElementById(
+    "revealTitle"
+  ).innerText =
+    `${players[currentPlayer]}, открой роль`;
+}
+
+document
+.getElementById("revealScreen")
+.addEventListener("click",function(e){
+
+  if(e.target.id === "nextBtn")
+    return;
+
+  if(revealed)
+    return;
+
+  clickSound();
+
+  revealed = true;
+
+  document.getElementById(
+    "roleCard"
+  ).classList.remove("hidden");
+
+  document.getElementById(
+    "nextBtn"
+  ).classList.remove("hidden");
+
+  document.getElementById(
+    "playerName"
+  ).innerText =
+    players[currentPlayer];
+
+  const roleEl =
+    document.getElementById(
+      "playerRole"
+    );
+
+  roleEl.innerText =
+    roles[currentPlayer];
+
+  if(
+    roles[currentPlayer] === "ШПИОН"
+  ){
+
+    roleEl.classList.add("spy");
+
+  }else{
+
+    roleEl.classList.remove("spy");
+  }
+});
+
+/////////////////////////////////////////////////
+// NEXT PLAYER
+/////////////////////////////////////////////////
+
+function nextPlayer(){
+
+  clickSound();
+
+  currentPlayer++;
+
+  if(currentPlayer >= playerCount){
+
+    document.getElementById(
+      "revealScreen"
+    ).classList.add("hidden");
+
+    document.getElementById(
+      "timerScreen"
+    ).classList.remove("hidden");
+
+    startTimer();
+
+    return;
+  }
+
+  showPlayerScreen();
+}
+
+/////////////////////////////////////////////////
+// TIMER
+/////////////////////////////////////////////////
+
+function startTimer(){
+
+  clearInterval(timerInterval);
+
+  gameStarted = true;
+
+  updateTimer();
+
+  timerInterval = setInterval(()=>{
+
+    if(paused)
+      return;
+
+    if(votingOpened)
+      return;
+
+    remainingSeconds--;
+
+    secondsUntilVote--;
+
+    tickSound();
+
+    updateTimer();
+
+    if(
+      secondsUntilVote <= 0 &&
+      remainingSeconds > 0
+    ){
+
+      secondsUntilVote = 60;
+
+      openVoting();
+    }
+
+    if(remainingSeconds <= 0){
+
+      finishGame();
+    }
+
+  },1000);
+}
+
+function updateTimer(){
+
+  const m =
+    Math.floor(
+      remainingSeconds / 60
+    );
+
+  const s =
+    remainingSeconds % 60;
+
+  document.getElementById(
+    "timerText"
+  ).innerText =
+  `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+/////////////////////////////////////////////////
+// PAUSE
+/////////////////////////////////////////////////
+
+function togglePause(){
+
+  clickSound();
+
+  paused = !paused;
+
+  document.getElementById(
+    "pauseBtn"
+  ).innerText =
+    paused
+    ? "▶️ Продолжить"
+    : "⏸️ Пауза";
+}
+
+/////////////////////////////////////////////////
+// MANUAL VOTE
+/////////////////////////////////////////////////
+
+function openVotingManual(){
+
+  clickSound();
+
+  if(!gameStarted)
+    return;
+
+  if(votingOpened)
+    return;
+
+  secondsUntilVote = 60;
+
+  openVoting();
+}
+
+/////////////////////////////////////////////////
+// STOP
+/////////////////////////////////////////////////
+
+function stopGame(){
+
+  clickSound();
+
+  finishGame();
+}
+
+/////////////////////////////////////////////////
+// VOTING
+/////////////////////////////////////////////////
+
+function openVoting(){
+
+  if(votingOpened)
+    return;
+
+  if(!gameStarted)
+    return;
+
+  votingOpened = true;
+
+  document.getElementById(
+    "voteOverlay"
+  ).style.display = "flex";
+
+  const c =
+    document.getElementById(
+      "votePlayers"
+    );
+
+  c.innerHTML = "";
+
+  votedPlayer = null;
+
+  players.forEach((player,index)=>{
+
+    c.innerHTML += `
+      <button
+        class="vote-player"
+        onclick="selectPlayer(this,${index})"
+      >
+        👤 ${player}
+      </button>
+    `;
+  });
+
+  voteCountdown = 30;
+
+  updateVoteTimer();
+
+  clearInterval(voteInterval);
+
+  voteInterval = setInterval(()=>{
+
+    voteCountdown--;
+
+    updateVoteTimer();
+
+    if(voteCountdown <= 0){
+
+      closeVoting();
+    }
+
+  },1000);
+}
+
+function updateVoteTimer(){
+
+  document.getElementById(
+    "voteTimer"
+  ).innerText =
+    `00:${String(voteCountdown).padStart(2,"0")}`;
+}
+
+function selectPlayer(button,index){
+
+  clickSound();
+
+  document
+  .querySelectorAll(".vote-player")
+  .forEach(btn=>{
+
+    btn.classList.remove("selected");
+  });
+
+  button.classList.add("selected");
+
+  votedPlayer = index;
+}
+
+function submitVote(){
+
+  clickSound();
+
+  if(votedPlayer === null){
+
+    closeVoting();
+
+    return;
+  }
+
+  //////////////////////////////////////////////////
+  // SPY FOUND
+  //////////////////////////////////////////////////
+
+  if(votedPlayer === spyIndex){
+
+    closeVoting();
+
+    showToast(
+      `🕵️ ${players[votedPlayer]} был шпионом`
+    );
+
+    setTimeout(()=>{
+
+      finishGame();
+
+    },1000);
+
+    return;
+  }
+
+  //////////////////////////////////////////////////
+  // WRONG PLAYER
+  //////////////////////////////////////////////////
+
+  closeVoting();
+
+  showToast(
+    `❌ ${players[votedPlayer]} не был шпионом`
+  );
+}
+
+function closeVoting(){
+
+  clearInterval(voteInterval);
+
+  votingOpened = false;
+
+  document.getElementById(
+    "voteOverlay"
+  ).style.display = "none";
+}
+
+/////////////////////////////////////////////////
+// FINISH
+/////////////////////////////////////////////////
+
+function finishGame(){
+
+  finishSound();
+
+  clearInterval(timerInterval);
+  clearInterval(voteInterval);
+
+  votingOpened = false;
+  gameStarted = false;
+
+  document.getElementById(
+    "voteOverlay"
+  ).style.display = "none";
+
+  document.getElementById(
+    "timerScreen"
+  ).classList.add("hidden");
+
+  document.getElementById(
+    "finalScreen"
+  ).classList.remove("hidden");
+
+  document.getElementById(
+    "spyName"
+  ).innerText =
+    players[spyIndex];
+
+  document.getElementById(
+    "realLocation"
+  ).innerText =
+    selectedLocation;
+}
+
+/////////////////////////////////////////////////
+// RESTART
+/////////////////////////////////////////////////
+
+function restartGame(){
+
+  clickSound();
+
+  clearInterval(timerInterval);
+  clearInterval(voteInterval);
+
+  paused = false;
+  votingOpened = false;
+  gameStarted = false;
+
+  currentPlayer = 0;
+
+  document.getElementById(
+    "pauseBtn"
+  ).innerText = "⏸️ Пауза";
+
+  document.getElementById(
+    "finalScreen"
+  ).classList.add("hidden");
+
+  document.getElementById(
+    "setupScreen"
+  ).classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
